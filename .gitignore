@@ -1,0 +1,52 @@
+# ─── Python virtual environment ───────────────────────────────────────────────
+scholar/
+venv/
+.venv/
+env/
+
+# ─── Python cache & compiled files ────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+.eggs/
+dist/
+build/
+
+# ─── Jupyter notebooks ────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ─── Environment variables / secrets ──────────────────────────────────────────
+.env
+.env.*
+*.env
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+server.log
+logs/
+
+# ─── Data files (large / raw) ─────────────────────────────────────────────────
+merged_schemes.csv
+cleaned.csv
+
+# ─── Frontend (node / build artefacts) ────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# ─── OS artefacts ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── IDE / editor ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.sw?
+
+# ─── Q-dev chat exports ───────────────────────────────────────────────────────
+q-dev-chat-*.md
