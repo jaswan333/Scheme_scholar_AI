@@ -8,11 +8,12 @@ const api = axios.create({
 export const getSchemes      = (page = 1, limit = 20)  => api.get(`/schemes?page=${page}&limit=${limit}`);
 export const getSchemeById   = (id)                     => api.get(`/scheme/${id}`);
 export const postRecommend   = (profile)                => api.post("/recommend", profile);
-export const postChat        = (payload)                => api.post("/chat", payload);
+export const postChat        = (schemeId, question, history) => api.post("/chat", { scheme_id: schemeId, question, history });
+export const postRAGChat     = (question, history)      => api.post("/rag-chat", { question, history });
+export const extractProfile  = (text)                   => api.post("/extract-profile", { text });
 export const getReminders    = ()                       => api.get("/reminders");
 
 export const searchSchemes = async (query) => {
-  // Try exact ID match first, then fall back to name search across all schemes
   try {
     const r = await api.get(`/scheme/${encodeURIComponent(query.toUpperCase())}`);
     return [r.data];

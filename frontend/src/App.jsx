@@ -6,6 +6,7 @@ import Profile         from "./pages/Profile";
 import Recommendations from "./pages/Recommendations";
 import SchemeDetail    from "./pages/SchemeDetail";
 import Reminders       from "./pages/Reminders";
+import AIAdvisor       from "./pages/AIAdvisor";
 
 class ErrorBoundary extends Component {
   state = { error: null };
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="/recommendations" element={<Recommendations />} />
             <Route path="/scheme/:id"      element={<SchemeDetail />} />
             <Route path="/reminders"       element={<Reminders />} />
+            <Route path="/advisor"         element={<AIAdvisor />} />
           </Routes>
         </ErrorBoundary>
       </main>

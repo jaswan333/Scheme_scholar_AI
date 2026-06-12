@@ -21,8 +21,15 @@ class UserProfile(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    question: str = Field(..., example="What documents do I need for PM Scholarship?")
+    question:  str = Field(..., example="What documents do I need for PM Scholarship?")
+    scheme_id: Optional[str] = None
+    history:   Optional[List[dict]] = []
     user_profile: Optional[UserProfile] = None
+
+
+class RAGChatRequest(BaseModel):
+    question: str = Field(..., example="Which scholarships are available for OBC students?")
+    history:  Optional[List[dict]] = []
 
 
 # ── Response Schemas ──────────────────────────────────
@@ -32,11 +39,17 @@ class RecommendationItem(BaseModel):
     scheme_name:          str
     scheme_type:          str
     state:                str
-    benefits:             Optional[str]
-    application_end_date: Optional[str]
-    application_url:      Optional[str]
+    benefits:             Optional[str] = None
+    application_end_date: Optional[str] = None
+    application_url:      Optional[str] = None
     match_score:          int
     match_reasons:        List[str]
+
+    @classmethod
+    def __get_validators__(cls):
+        yield cls
+
+    model_config = {"coerce_numbers_to_str": False}
 
 
 class RecommendationResponse(BaseModel):
@@ -86,4 +99,4 @@ class SchemesListResponse(BaseModel):
 
 class ChatResponse(BaseModel):
     answer:  str
-    sources: List[str] = []
+    sources: List[dict] = []

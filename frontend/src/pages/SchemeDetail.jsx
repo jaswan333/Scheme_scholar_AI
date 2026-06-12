@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSchemeById } from "../api";
+import ChatPanel from "../components/ChatPanel";
 
 export default function SchemeDetail() {
   const { id }       = useParams();
@@ -100,6 +101,9 @@ export default function SchemeDetail() {
           )}
         </div>
       </div>
+
+      {/* Floating AI Chat Panel */}
+      <ChatPanel scheme={scheme} />
     </div>
   );
 }

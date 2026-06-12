@@ -32,6 +32,9 @@ logs/
 merged_schemes.csv
 cleaned.csv
 
+# ─── ChromaDB vector store (rebuilt via rag/create_embeddings.py) ─────────────
+chroma_db/
+
 # ─── Frontend (node / build artefacts) ────────────────────────────────────────
 frontend/node_modules/
 frontend/dist/

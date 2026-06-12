@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.models import (
     UserProfile,
     ChatRequest,
+    RAGChatRequest,
     RecommendationResponse,
     RecommendationItem,
     SchemeDetail,
@@ -21,6 +22,9 @@ from backend.models import (
 from backend import services
 from reminder_service import get_reminders
 from agents.orchestrator import SchemeOrchestrator
+from chat_service import ask_scheme
+from rag.rag_chat import rag_answer
+from agents.llm_profile_agent import extract_profile_from_text
 
 _orchestrator = SchemeOrchestrator()
 
@@ -93,11 +97,45 @@ def get_scheme(scheme_id: str):
 @app.post("/chat", response_model=ChatResponse, tags=["Chat"])
 def chat(request: ChatRequest):
     """
-    AI chat endpoint (stub — Phase 4 will wire in an LLM agent).
-    Accepts a question and an optional user profile for context.
+    Scheme-specific AI chat using Groq LLM.
+    Requires scheme_id to load scheme context.
     """
-    profile_dict = request.user_profile.model_dump() if request.user_profile else None
-    return services.chat_response(request.question, profile_dict)
+    if not request.scheme_id:
+        return ChatResponse(answer="Please provide a scheme_id to ask scheme-specific questions.", sources=[])
+
+    scheme = services.get_scheme_by_id(request.scheme_id)
+    if not scheme:
+        raise HTTPException(status_code=404, detail=f"Scheme '{request.scheme_id}' not found.")
+
+    answer = ask_scheme(scheme, request.question, request.history or [])
+    return ChatResponse(answer=answer, sources=[{"scheme_id": request.scheme_id, "scheme_name": scheme["scheme_name"]}])
+
+
+# ── POST /rag-chat ────────────────────────────────────
+
+@app.post("/rag-chat", response_model=ChatResponse, tags=["Chat"])
+def rag_chat(request: RAGChatRequest):
+    """
+    General RAG-based AI chat.
+    Retrieves relevant schemes semantically, then answers with Groq LLM.
+    """
+    result = rag_answer(request.question, request.history or [])
+    return ChatResponse(answer=result["answer"], sources=result["sources"])
+
+
+# ── POST /extract-profile ─────────────────────────────
+
+@app.post("/extract-profile", tags=["Chat"])
+def extract_profile(payload: dict):
+    """
+    Extract structured profile from natural language text.
+    Input:  {"text": "I am a 20 year old OBC engineering student from Tamil Nadu"}
+    Output: {"age": 20, "education": "UG", "category": "OBC", "state": "Tamil Nadu", ...}
+    """
+    text = payload.get("text", "")
+    if not text:
+        raise HTTPException(status_code=422, detail="'text' field is required.")
+    return extract_profile_from_text(text)
 
 
 # ── GET /reminders ───────────────────────────────────
