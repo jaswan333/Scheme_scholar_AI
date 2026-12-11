@@ -1,0 +1,42 @@
+name: CI/CD Pipeline
+
+# 1. Define when the pipeline runs (Triggers)
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+# 2. Define the tasks to run (Jobs)
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest  # Virtual environment to run on
+
+    steps:
+      # Download your repository code onto the virtual machine
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Example: Set up your language environment (e.g., Node.js or Python)
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Install dependencies
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Run your automated tests (Continuous Integration)
+      - name: Run tests
+        run: pytest
+
+  # 3. Optional: Deploy step (Continuous Deployment)
+  deploy:
+    needs: build-and-test  # Only runs if tests pass
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy application
+        run: echo "Add your deployment commands or cloud provider action here"
